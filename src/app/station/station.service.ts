@@ -1,0 +1,34 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Station } from '../models/station.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class StationService {
+
+  private apiUrl = 'http://localhost:5107/api/Stations'; 
+
+  constructor(private http: HttpClient) {}
+
+  getStations(): Observable<Station[]> {
+    return this.http.get<Station[]>(this.apiUrl);
+  }
+
+  getStationById(id: number): Observable<Station> {
+    return this.http.get<Station>(`${this.apiUrl}/${id}`);
+  }
+
+  createStation(station: Station): Observable<Station> {
+    return this.http.post<Station>(this.apiUrl, station);
+  }
+
+  updateStation(id: number, station: Station): Observable<Station> {
+    return this.http.put<Station>(`${this.apiUrl}/${id}`, station);
+  }
+
+  deleteStation(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${id}`);
+  }
+}

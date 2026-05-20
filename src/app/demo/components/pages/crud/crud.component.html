@@ -1,0 +1,143 @@
+<div class="grid">
+  <div class="col-12">
+    <div class="card px-6 py-6">
+
+      <p-toast></p-toast>
+
+      <!-- TOOLBAR -->
+      <p-toolbar class="mb-4">
+
+  <div class="p-toolbar-group-left">
+    <button pButton
+            label="New Station"
+            icon="pi pi-plus"
+            class="p-button-success mr-2"
+            (click)="openNew()"></button>
+
+   <button pButton
+        label="Delete Selected"
+        icon="pi pi-trash"
+        class="p-button-danger"
+        (click)="deleteSelectedStations()"
+        [disabled]="!selectedStations || selectedStations.length === 0">
+</button>
+  </div>
+
+</p-toolbar>
+      <!-- TABLE -->
+      <p-table [value]="stations"
+               [(selection)]="selectedStations"
+               dataKey="id"
+               [paginator]="true"
+               [rows]="10">
+
+        <ng-template pTemplate="header">
+          <tr>
+            <th><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Adresse</th>
+            <th>Status</th>
+            <th>Coordinates</th>
+            <th>Image</th>
+            <th>Actions</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-s>
+          <tr>
+            <td><p-tableCheckbox [value]="s"></p-tableCheckbox></td>
+
+            <td>{{ s.name }}</td>
+            <td>{{ s.businessEmail }}</td>
+            <td>{{ s.adressePostale }}</td>
+
+            <td>
+              <span class="badge" [ngClass]="getStatusClass(s.stationStatus)">
+                {{ s.stationStatus }}
+              </span>
+            </td>
+
+            <td>{{ s.latitude }}, {{ s.longitude }}</td>
+    <td>
+  <img [src]="s.imageUrl"
+       style="width:60px;height:60px;border-radius:10px;object-fit:cover;" />
+</td>
+            <td>
+              <button pButton icon="pi pi-pencil"
+                class="p-button-success mr-2"
+                (click)="editStation(s)"></button>
+<button pButton icon="pi pi-trash"
+        class="p-button-danger"
+        (click)="deleteStation(s)">
+</button>
+            </td>
+        
+          </tr>
+        </ng-template>
+
+      </p-table>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================= DIALOG ================= -->
+<p-dialog [(visible)]="stationDialog"
+          header="Station"
+          [modal]="true"
+          [style]="{width:'750px'}"
+          (onShow)="initMap()">
+
+  <div class="grid">
+
+    <div class="col-6">
+      <label>Name</label>
+      <input pInputText [(ngModel)]="station.name" />
+    </div>
+
+    <div class="col-6">
+      <label>Email</label>
+      <input pInputText [(ngModel)]="station.businessEmail" />
+    </div>
+
+    <div class="col-12">
+      <label>Adresse</label>
+      <input pInputText [(ngModel)]="station.adressePostale" />
+    </div>
+
+    <div class="col-6">
+      <label>Status</label>
+      <p-dropdown [options]="statuses"
+                  [(ngModel)]="station.stationStatus"></p-dropdown>
+    </div>
+
+    <div class="col-6">
+      <label>Latitude</label>
+      <input pInputText type="number" [(ngModel)]="station.latitude" />
+    </div>
+
+    <div class="col-6">
+      <label>Longitude</label>
+      <input pInputText type="number" [(ngModel)]="station.longitude" />
+    </div>
+
+    <!-- MAP -->
+    <div class="col-12">
+      <div id="map" style="height:320px; border-radius:12px;"></div>
+      <small>Click sur la carte pour choisir la position</small>
+    </div>
+
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton label="Cancel"
+      class="p-button-text"
+      (click)="hideDialog()"></button>
+
+    <button pButton label="Save"
+      icon="pi pi-check"
+      (click)="saveStation()"></button>
+  </ng-template>
+
+</p-dialog>
